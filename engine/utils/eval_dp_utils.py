@@ -683,8 +683,9 @@ def compute_re_identification(
         return identifiability_value
 
     # Convert DataFrames to numpy arrays
-    X_gt = df_real.to_numpy()
-    X_syn = df_fake.to_numpy()
+    # copy: compute_scores rescales in place, and to_numpy() can return a view of the caller's DataFrame
+    X_gt = df_real.to_numpy(dtype=float, copy=True)
+    X_syn = df_fake.to_numpy(dtype=float, copy=True)
 
     try:
         # Evaluate scores without the one-class model
