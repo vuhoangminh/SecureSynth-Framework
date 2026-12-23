@@ -357,7 +357,13 @@ def init_search_space(args):
         else:
             search_space.update(
                 {
-                    "private": hp.choice("private", [0, 1]),
+                    "private": hp.choice(
+                        "private",
+                        # CTGAN/CopulaGAN refuse private training with the CorrDst losses
+                        [0]
+                        if args.loss_version != 0 and args.arch != "dpcgans"
+                        else [0, 1],
+                    ),
                     "dp_sigma": hp.uniform("dp_sigma", 0.00001, 1),
                     "dp_weight_clip": hp.uniform("dp_weight_clip", 0.001, 2),
                 }

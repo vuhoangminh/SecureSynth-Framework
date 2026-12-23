@@ -243,10 +243,19 @@ python scripts/biobank/02_preprocess_phase2.py   # label cancer types, aggregate
 python scripts/optimize/run_tabgen.py --dataset biobank_patient_dead --arch ctgan
 
 # CTGAN + Differential Privacy (opacus, Rényi DP accounting)
-python scripts/biobank/03_train.py \
-    --dataset biobank_record_vital \
+# Runs on any dataset with a config in configs/ (here configs/clinical.toml, see above)
+PYTHONPATH=. python scripts/optimize/run_tabgen.py \
+    --dataset clinical --arch ctgan --is_test 0 \
     --private 1 --dp_sigma 1.0 \
-    --is_loss_corr 1 --is_loss_dwp 1
+    --batch_size 500 --epochs 2   # epsilon grows with the number of epochs
+
+# Same, on the raw biobank tables (needs access to the biobank data; --dataset record or patient)
+PYTHONPATH=. python scripts/biobank/03_train.py \
+    --dataset record --is_test 0 \
+    --private 1 --dp_sigma 1.0 \
+    --batch_size 500 --epochs 2   # private training needs much more GPU memory: keep the batch small
+# Note: --private 1 cannot be combined with the CorrDst losses (--is_loss_corr, --is_loss_dwp),
+# which use the real records directly. DP-CGANS is not corrected: its budgets are not valid.
 
 # CopulaGAN
 python scripts/optimize/run_tabgen.py --dataset biobank_patient_dead --arch copulagan

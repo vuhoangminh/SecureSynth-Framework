@@ -16,7 +16,7 @@ import engine.utils.data_utils as data_utils
 
 parser = argparse.ArgumentParser(description="PyTorch CTGan Training")
 parser.add_argument("--dir_logs", type=str, default="database/gan/", help="dir logs")
-parser.add_argument("-a", "--arch", metavar="ARCH")
+parser.add_argument("-a", "--arch", metavar="ARCH", default="ctgan", choices=["ctgan"])
 parser.add_argument(
     "--epochs", type=int, default=100, metavar="N", help="number of total epochs to run"
 )
@@ -96,6 +96,17 @@ parser.add_argument(
     type=float,
 )
 parser.add_argument(
+    "--loss_version",
+    default=0,
+    choices=[0, 1, 2, 3, 4, 5],  # 0: conventional, 1-5: CorrDst (see run_tabgen.py)
+    type=int,
+)
+parser.add_argument(
+    "--n_moment_loss_dwp",
+    default=4,
+    type=int,
+)
+parser.add_argument(
     "--is_loss_corr",
     default=0,
     type=int,
@@ -173,6 +184,9 @@ if __name__ == "__main__":
         args.batch_size = 1_000
         # args.checkpoint_freq = 2
 
+    # read by CTGAN.fit; only used by the data-sufficiency experiments
+    args.row_number_full = None
+
     # get logs directory
     args.dir_logs = os.path.join(args.dir_logs, path_utils.get_folder(args))
     path_utils.make_dir(args.dir_logs)
@@ -213,6 +227,7 @@ if __name__ == "__main__":
         dp_weight_clip=args.dp_weight_clip,
         is_loss_corr=args.is_loss_corr,
         is_loss_dwp=args.is_loss_dwp,
+        n_moment_loss_dwp=args.n_moment_loss_dwp,
         is_condvec=args.is_condvec,
         checkpoint_freq=args.checkpoint_freq,
         verbose=True,
